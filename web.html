@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SplitFair — Trip &amp; Party Expense Splitter</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 20px; line-height: 1.5; }
+    .container { max-width: 1080px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, #0f172a, #1e40af);
+      color: white; padding: 22px 26px; border-radius: 16px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      margin-bottom: 20px;
+    }
+    header h1 { font-size: 1.55rem; }
+    .stats-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px;
+    }
+    @media (max-width: 650px) { .stats-bar { grid-template-columns: 1fr; } }
+    .stat-box {
+      background: white; padding: 18px; border-radius: 14px; border: 1px solid var(--border);
+      text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+    }
+    .stat-label { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+    .stat-value { font-size: 1.65rem; font-weight: 800; color: var(--primary-dark); margin-top: 4px; }
+    .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; }
+    @media (max-width: 840px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border-radius: 14px; padding: 20px;
+      border: 1px solid var(--border); margin-bottom: 20px;
+    }
+    .card h2 { font-size: 1.08rem; margin-bottom: 14px; color: #1e293b; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    input, select {
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+    button {
+      padding: 10px 15px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.88rem;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-outline { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      background: #e0e7ff; color: #1e40af; padding: 6px 12px; border-radius: 999px;
+      font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .chip span { cursor: pointer; color: var(--danger); font-weight: bold; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+    .badge-get { background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 0.82rem; }
+    .badge-pay { background: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 0.82rem; }
+    .badge-ok { background: #f1f5f9; color: #475569; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 0.82rem; }
+    .settle-item {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .wa-box {
+      background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px;
+      padding: 12px; font-size: 0.83rem; white-space: pre-wrap; margin-top: 10px; color: #14532d;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>SplitFair 💸</h1>
+      <p>Puri Trip / Party Ka Total Kharcha &amp; Barabar Hisab</p>
+    </div>
+    <button class="btn-outline" onclick="loadSample()">⚡ Load Sample Trip</button>
+  </header>
+
+  <!-- TOP 3 BIG SUMMARY BOXES -->
+  <div class="stats-bar">
+    <div class="stat-box">
+      <div class="stat-label">PURI TRIP KA TOTAL KHARCHA</div>
+      <div class="stat-value" id="grandTotal">₹0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">TOTAL FRIENDS</div>
+      <div class="stat-value" id="totalFriends">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">HAR DOST KA HISSA (PER HEAD)</div>
+      <div class="stat-value" id="perHeadShare" style="color:var(--success);">₹0</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT SIDE: ADD FRIENDS & EXPENSES -->
+    <div>
+      <div class="card">
+        <h2>1. Trip / Party &amp; Friends</h2>
+        <div class="row">
+          <input type="text" id="tripTitle" value="Goa / Udaipur Friends Trip" style="flex:1;" oninput="render()" />
+        </div>
+        <div class="row">
+          <input type="text" id="friendInput" placeholder="Dost ka naam likhein..." style="flex:1;" onkeypress="if(event.key==='Enter') addFriend()" />
+          <button class="btn-primary" onclick="addFriend()">+ Add Friend</button>
+        </div>
+        <div class="chips" id="friendChips"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Kisne Kya Pay Kiya (Add Expense)</h2>
+        <div class="row">
+          <select id="payerSelect" style="flex:1;"></select>
+          <input type="text" id="expenseTitle" placeholder="Kis cheez ke liye? (e.g. Hotel, Petrol, Khana)" style="flex:1.5;" />
+          <input type="number" id="expenseAmount" placeholder="Kitne ₹?" style="flex:0.8;" onkeypress="if(event.key==='Enter') addExpense()" />
+          <button class="btn-primary" onclick="addExpense()">+ Add</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3. Saare Kharchon Ki List (Expense History)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Kisne Pay Kiya</th>
+              <th>Cheez / Detail</th>
+              <th>Amount</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="expenseTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE: INDIVIDUAL PAID TOTAL & FINAL SETTLEMENT -->
+    <div>
+      <div class="card">
+        <h2>4. Har Dost Ka Total Paid &amp; Final Hisab</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Dost</th>
+              <th>Total Pay Kiya</th>
+              <th>Hissa</th>
+              <th>Status (Lena / Dena)</th>
+            </tr>
+          </thead>
+          <tbody id="memberSummaryBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>5. Kisko Kitna Dena Hai (Direct Transfer)</h2>
+        <div id="transferList"></div>
+      </div>
+
+      <div class="card">
+        <h2>6. WhatsApp Par Hisab Bhejein</h2>
+        <button class="btn-success" style="width:100%;" onclick="copyReceipt()">📋 Copy Hisab for WhatsApp</button>
+        <div class="wa-box" id="waPreview"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let friends = ["Meet", "Rahul", "Priya", "Sneha"];
+  let expenses = [];
+
+  function addFriend() {
+    const inp = document.getElementById("friendInput");
+    const name = inp.value.trim();
+    if (!name || friends.includes(name)) return;
+    friends.push(name);
+    inp.value = "";
+    render();
+  }
+
+  function removeFriend(name) {
+    if (friends.length <= 2) { alert("Kam se kam 2 dost hone chahiye!"); return; }
+    friends = friends.filter(f => f !== name);
+    expenses = expenses.filter(e => e.payer !== name);
+    render();
+  }
+
+  function addExpense() {
+    const payer = document.getElementById("payerSelect").value;
+    const title = document.getElementById("expenseTitle").value.trim();
+    const amount = parseFloat(document.getElementById("expenseAmount").value);
+
+    if (!title || isNaN(amount) || amount <= 0) {
+      alert("Cheez ka naam aur sahi amount (₹) dalein!");
+      return;
+    }
+
+    expenses.push({ id: Date.now(), payer, title, amount });
+    document.getElementById("expenseTitle").value = "";
+    document.getElementById("expenseAmount").value = "";
+    render();
+  }
+
+  function deleteExpense(id) {
+    expenses = expenses.filter(e => e.id !== id);
+    render();
+  }
+
+  function loadSample() {
+    friends = ["Meet", "Rahul", "Priya", "Sneha"];
+    expenses = [
+      { id: 1, payer: "Meet", title: "Hotel Room Booking", amount: 4000 },
+      { id: 2, payer: "Rahul", title: "Car Petrol & Toll", amount: 1800 },
+      { id: 3, payer: "Priya", title: "Dinner & Cold Drinks", amount: 1400 },
+      { id: 4, payer: "Meet", title: "Morning Nashta & Chai", amount: 800 }
+    ];
+    render();
+  }
+
+  function render() {
+    // 1. Render friend chips & dropdown
+    document.getElementById("friendChips").innerHTML = friends.map(f => `
+      <div class="chip">${f} <span onclick="removeFriend('${f}')">×</span></div>
+    `).join("");
+
+    const sel = document.getElementById("payerSelect");
+    const prev = sel.value;
+    sel.innerHTML = friends.map(f => `<option value="${f}">${f} ne pay kiya</option>`).join("");
+    if (friends.includes(prev)) sel.value = prev;
+
+    // 2. Calculate Grand Total, Per Head Share & Individual Paid Totals
+    let totalTrip = 0;
+    let paidByFriend = {};
+    friends.forEach(f => paidByFriend[f] = 0);
+
+    expenses.forEach(e => {
+      totalTrip += e.amount;
+      paidByFriend[e.payer] += e.amount;
+    });
+
+    const perHead = friends.length > 0 ? (totalTrip / friends.length) : 0;
+
+    document.getElementById("grandTotal").innerText = `₹${totalTrip.toFixed(0)}`;
+    document.getElementById("totalFriends").innerText = friends.length;
+    document.getElementById("perHeadShare").innerText = `₹${perHead.toFixed(2)}`;
+
+    // 3. Expense History Table
+    const expBody = document.getElementById("expenseTableBody");
+    if (expenses.length === 0) {
+      expBody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);">Abhi koi kharcha add nahi hua hai.</td></tr>`;
+    } else {
+      expBody.innerHTML = expenses.map(e => `
+        <tr>
+          <td><b>${e.payer}</b></td>
+          <td>${e.title}</td>
+          <td><b>₹${e.amount.toFixed(0)}</b></td>
+          <td><button class="btn-sm" style="background:#fee2e2; color:#dc2626;" onclick="deleteExpense(${e.id})">Delete</button></td>
+        </tr>
+      `).join("");
+    }
+
+    // 4. Individual Paid Total & Lena/Dena Table
+    let debtors = [];
+    let creditors = [];
+
+    document.getElementById("memberSummaryBody").innerHTML = friends.map(f => {
+      const paid = paidByFriend[f];
+      const diff = +(paid - perHead).toFixed(2);
+      let statusHtml = `<span class="badge-ok">Hisab Barabar (₹0)</span>`;
+
+      if (diff > 0.01) {
+        statusHtml = `<span class="badge-get">Wapas Milega: +₹${diff.toFixed(2)}</span>`;
+        creditors.push({ name: f, amount: diff });
+      } else if (diff < -0.01) {
+        statusHtml = `<span class="badge-pay">Dena Hai: ₹${Math.abs(diff).toFixed(2)}</span>`;
+        debtors.push({ name: f, amount: Math.abs(diff) });
+      }
+
+      return `
+        <tr>
+          <td><b>${f}</b></td>
+          <td>₹${paid.toFixed(0)}</td>
+          <td>₹${perHead.toFixed(2)}</td>
+          <td>${statusHtml}</td>
+        </tr>
+      `;
+    }).join("");
+
+    // 5. Direct Transfer List (Kaun Kisko Kitna Dega)
+    let transfers = [];
+    let i = 0, j = 0;
+    while (i < debtors.length && j < creditors.length) {
+      const amt = Math.min(debtors[i].amount, creditors[j].amount);
+      transfers.push({ from: debtors[i].name, to: creditors[j].name, amount: amt });
+      debtors[i].amount -= amt;
+      creditors[j].amount -= amt;
+      if (debtors[i].amount < 0.01) i++;
+      if (creditors[j].amount < 0.01) j++;
+    }
+
+    const transDiv = document.getElementById("transferList");
+    if (transfers.length === 0) {
+      transDiv.innerHTML = `<p style="color:var(--success); font-weight:600;">Sabka hisab barabar hai!</p>`;
+    } else {
+      transDiv.innerHTML = transfers.map(t => `
+        <div class="settle-item">
+          <span><b>${t.from}</b> ➡️ <b>${t.to}</b> ko dega</span>
+          <span style="font-weight:800; color:var(--primary-dark); font-size:1.05rem;">₹${t.amount.toFixed(2)}</span>
+        </div>
+      `).join("");
+    }
+
+    // 6. WhatsApp Summary
+    const tripName = document.getElementById("tripTitle").value || "Trip Hisab";
+    let wa = `*🧾 ${tripName} — Final Hisab*\n`;
+    wa += `• Puri Trip Ka Total: *₹${totalTrip.toFixed(0)}*\n`;
+    wa += `• Per Person Hissa (${friends.length} log): *₹${perHead.toFixed(2)}*\n\n`;
+    wa += `*Kisne Kitna Pay Kiya:*\n`;
+    friends.forEach(f => { wa += `- ${f}: ₹${paidByFriend[f].toFixed(0)}\n`; });
+    wa += `\n*Final Settlement (Kaun Kisko Dega):*\n`;
+    transfers.forEach(t => { wa += `👉 *${t.from}* → *${t.to}*: ₹${t.amount.toFixed(2)}\n`; });
+    document.getElementById("waPreview").innerText = wa;
+  }
+
+  function copyReceipt() {
+    navigator.clipboard.writeText(document.getElementById("waPreview").innerText);
+    alert("Hisab copy ho gaya! Ab WhatsApp par paste karein.");
+  }
+
+  loadSample();
+</script>
+</body>
+</html>
