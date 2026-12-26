@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Firebase Auth &amp; Firestore App</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>Firebase Web App</h1>
+    <p id="status" class="status">Status: Checking...</p>
+
+    <section id="auth-section" class="card">
+      <h2>Login / Sign Up</h2>
+      <input id="email" type="email" placeholder="Email daalein" required />
+      <input id="password" type="password" placeholder="Password (min 6 chars)" required />
+      <div class="btn-row">
+        <button id="signup-btn" type="button">Sign Up</button>
+        <button id="login-btn" type="button" class="secondary">Login</button>
+      </div>
+    </section>
+
+    <section id="app-section" class="card hidden">
+      <div class="header-row">
+        <span id="user-info"></span>
+        <button id="logout-btn" type="button" class="danger">Logout</button>
+      </div>
+
+      <form id="item-form" class="item-form">
+        <input id="item-input" type="text" placeholder="Naya item likhein..." required />
+        <button type="submit">Add</button>
+      </form>
+
+      <ul id="items-list" class="items-list"></ul>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
