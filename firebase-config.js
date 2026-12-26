@@ -1,4 +1,4 @@
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: "AIzaSyDVnngSwgKx6qlY6Nh25lC62nSJp7wN8DE",
   authDomain: "splitfair01.firebaseapp.com",
   projectId: "splitfair01",
