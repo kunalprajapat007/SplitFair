@@ -1,6 +1,9 @@
+
 import { firebaseConfig } from "./firebase-config.js";
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  initializeApp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
   getAuth,
@@ -26,34 +29,32 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-let authReady = false;
+let activeCode = null;
+let currentUser = null;
+let unsubscribeRoom = null;
+let unsubscribeExpenses = null;
+let currentLang = "hinglish";
+
+let latestRoomData = null;
+let latestExpenses = [];
 
 const authPromise = new Promise((resolve, reject) => {
-  onAuthStateChanged(auth, async (user) => {
+  const unsubscribe = onAuthStateChanged(auth, async (user) => {
     try {
-      if (user) {
-        authReady = true;
+      if (!user) {
+        const result = await signInAnonymously(auth);
+        unsubscribe();
+        resolve(result.user);
+      } else {
+        unsubscribe();
         resolve(user);
-        return;
       }
-
-      const result = await signInAnonymously(auth);
-
-      authReady = true;
-      resolve(result.user);
-
     } catch (error) {
-      console.error("Authentication error:", error);
       reject(error);
     }
   });
 });
 
-
-let activeCode = null;
-let currentUser = null;
-let unsubscribeRoom = null;
-let currentLang = "en";
 const I18N = {
   en: {
     fillFields: "Enter event name and your name.",
@@ -71,6 +72,7 @@ const I18N = {
     codeCopied: "Room invite copied!",
     summaryCopied: "Summary copied!"
   },
+
   hinglish: {
     fillFields: "Event aur apna naam likho.",
     fillJoin: "Room code aur apna naam likho.",
@@ -87,6 +89,7 @@ const I18N = {
     codeCopied: "Room invite copy ho gaya!",
     summaryCopied: "Summary copy ho gayi!"
   },
+
   hi: {
     fillFields: "इवेंट और अपना नाम लिखें।",
     fillJoin: "रूम कोड और अपना नाम लिखें।",
@@ -111,7 +114,10 @@ function t() {
 
 function changeLanguage() {
   currentLang = document.getElementById("langSelect").value;
-  if (activeCode) renderRoom();
+
+  if (activeCode && latestRoomData) {
+    drawRoom(latestRoomData, latestExpenses);
+  }
 }
 
 function generateGroupCode(name) {
@@ -124,10 +130,7 @@ function generateGroupCode(name) {
 // CREATE ROOM
 async function createRoom() {
   try {
-    if (!auth.currentUser) {
-      alert("Please wait. Authentication is loading.");
-      return;
-    }
+    const user = await authPromise;
 
     const eventName =
       document.getElementById("createEventName").value.trim();
@@ -147,6 +150,7 @@ async function createRoom() {
     while (exists) {
       code = generateGroupCode(eventName);
       roomRef = doc(db, "rooms", code);
+
       const snap = await getDoc(roomRef);
       exists = snap.exists();
     }
@@ -155,25 +159,23 @@ async function createRoom() {
       code,
       eventName,
       members: [userName],
-      expenses: [],
+      createdBy: user.uid,
       createdAt: serverTimestamp()
     });
 
     enterRoom(code, userName);
 
   } catch (error) {
-    console.error(error);
+    console.error("Create Room Error:", error);
     alert("Room create error: " + error.message);
   }
 }
 
+
 // JOIN ROOM
 async function joinRoom() {
   try {
-    if (!auth.currentUser) {
-      alert("Please wait. Authentication is loading.");
-      return;
-    }
+    await authPromise;
 
     const code =
       document.getElementById("joinCodeInput").value.trim().toUpperCase();
@@ -201,10 +203,11 @@ async function joinRoom() {
     enterRoom(code, userName);
 
   } catch (error) {
-    console.error(error);
+    console.error("Join Room Error:", error);
     alert("Join error: " + error.message);
   }
 }
+
 
 // ENTER ROOM
 function enterRoom(code, userName) {
@@ -220,24 +223,52 @@ function enterRoom(code, userName) {
   document.getElementById("leaveRoomBtn").classList.remove("hidden");
 
   if (unsubscribeRoom) unsubscribeRoom();
+  if (unsubscribeExpenses) unsubscribeExpenses();
 
   unsubscribeRoom = onSnapshot(
     doc(db, "rooms", code),
     snapshot => {
       if (!snapshot.exists()) {
-        alert("This room no longer exists.");
+        alert("Room no longer exists.");
         leaveRoom();
         return;
       }
 
-      renderRoom(snapshot.data());
+      latestRoomData = snapshot.data();
+      renderRoom(latestRoomData);
     },
     error => {
       console.error(error);
       alert("Room sync error: " + error.message);
     }
   );
+
+  unsubscribeExpenses = onSnapshot(
+    collection(db, "rooms", code, "expenses"),
+    snapshot => {
+      latestExpenses = snapshot.docs.map(d => ({
+        id: d.id,
+        ...d.data()
+      }));
+
+      if (latestRoomData) {
+        drawRoom(latestRoomData, latestExpenses);
+      }
+    },
+    error => {
+      console.error(error);
+      alert("Expense sync error: " + error.message);
+    }
+  );
 }
+
+
+// RENDER ROOM
+function renderRoom(data) {
+  latestRoomData = data;
+  drawRoom(data, latestExpenses);
+}
+
 
 // LEAVE ROOM
 function leaveRoom() {
@@ -246,8 +277,15 @@ function leaveRoom() {
     unsubscribeRoom = null;
   }
 
+  if (unsubscribeExpenses) {
+    unsubscribeExpenses();
+    unsubscribeExpenses = null;
+  }
+
   activeCode = null;
   currentUser = null;
+  latestRoomData = null;
+  latestExpenses = [];
 
   sessionStorage.removeItem("sf_active_code");
   sessionStorage.removeItem("sf_active_user");
@@ -261,32 +299,41 @@ function leaveRoom() {
 // ADD FRIEND
 async function addManualFriend() {
   try {
-    const inp = document.getElementById("quickAddFriend");
-    const name = inp.value.trim();
+    if (!activeCode) return;
 
-    if (!name || !activeCode) return;
+    const input = document.getElementById("quickAddFriend");
+    const name = input.value.trim();
+
+    if (!name) return;
 
     await updateDoc(doc(db, "rooms", activeCode), {
       members: arrayUnion(name)
     });
 
-    inp.value = "";
+    input.value = "";
 
   } catch (error) {
-    alert(error.message);
+    console.error(error);
+    alert("Add friend error: " + error.message);
   }
 }
+
 
 // ADD EXPENSE
 async function addExpense() {
   try {
     if (!activeCode) return;
 
-    const payer = document.getElementById("payerSelect").value;
-    const title = document.getElementById("expenseTitle").value.trim();
-    const amount = Number(document.getElementById("expenseAmount").value);
+    const payer =
+      document.getElementById("payerSelect").value;
 
-    if (!title || !Number.isFinite(amount) || amount <= 0) {
+    const title =
+      document.getElementById("expenseTitle").value.trim();
+
+    const amount =
+      Number(document.getElementById("expenseAmount").value);
+
+    if (!payer || !title || !Number.isFinite(amount) || amount <= 0) {
       alert(t().invalidExpense);
       return;
     }
@@ -297,6 +344,7 @@ async function addExpense() {
         payer,
         title,
         amount,
+        createdBy: auth.currentUser.uid,
         createdAt: serverTimestamp()
       }
     );
@@ -305,9 +353,11 @@ async function addExpense() {
     document.getElementById("expenseAmount").value = "";
 
   } catch (error) {
+    console.error(error);
     alert("Expense error: " + error.message);
   }
 }
+
 
 // DELETE EXPENSE
 async function deleteExpense(id) {
@@ -319,114 +369,152 @@ async function deleteExpense(id) {
     );
 
   } catch (error) {
-    alert(error.message);
+    console.error(error);
+    alert("Delete error: " + error.message);
   }
 }
 
-// COPY INVITE
+
+// COPY ROOM INVITE
 async function copyRoomInvite() {
-  const url = `${location.origin}${location.pathname}?code=${activeCode}`;
+  try {
+    if (!activeCode) return;
 
-  const msg =
-    `Join SplitFair!\nRoom Code: ${activeCode}\nLink: ${url}`;
+    const url =
+      `${location.origin}${location.pathname}?code=${encodeURIComponent(activeCode)}`;
 
-  await navigator.clipboard.writeText(msg);
-  alert(t().codeCopied);
+    const msg =
+      `Join SplitFair!\nRoom Code: ${activeCode}\nLink: ${url}`;
+
+    await navigator.clipboard.writeText(msg);
+
+    alert(t().codeCopied);
+
+  } catch (error) {
+    console.error(error);
+    alert("Copy error: " + error.message);
+  }
 }
 
-// COPY RECEIPT
+
+// COPY SUMMARY
 async function copyReceipt() {
-  await navigator.clipboard.writeText(
-    document.getElementById("waPreview").innerText
-  );
+  try {
+    const summary =
+      document.getElementById("waPreview").innerText;
 
-  alert(t().summaryCopied);
+    await navigator.clipboard.writeText(summary);
+
+    alert(t().summaryCopied);
+
+  } catch (error) {
+    console.error(error);
+    alert("Copy error: " + error.message);
+  }
 }
 
-// RENDER ROOM
-let unsubscribeExpenses = null;
-let latestRoomData = null;
-let latestExpenses = [];
 
-function renderRoom(data) {
-  if (!activeCode) return;
-
-  latestRoomData = data;
-
-  if (unsubscribeExpenses) unsubscribeExpenses();
-
-  unsubscribeExpenses = onSnapshot(
-    collection(db, "rooms", activeCode, "expenses"),
-    snapshot => {
-      latestExpenses = snapshot.docs.map(d => ({
-        id: d.id,
-        ...d.data()
-      }));
-
-      drawRoom(latestRoomData, latestExpenses);
-    }
-  );
+// SAFE HTML TEXT
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
 }
 
+// DRAW ROOM
 function drawRoom(data, expenses) {
+  if (!activeCode || !data) return;
+
   const tr = t();
 
-  document.getElementById("displayEventName").innerText = data.eventName;
-  document.getElementById("displayRoomCode").innerText = data.code;
+  document.getElementById("displayEventName").innerText =
+    data.eventName;
+
+  document.getElementById("displayRoomCode").innerText =
+    data.code;
+
   document.getElementById("loggedInBadge").innerText =
     tr.loggedInAs(currentUser);
 
+  // MEMBERS
   document.getElementById("friendChips").innerHTML =
-    data.members.map(m =>
-      `<div class="chip ${m === currentUser ? "me" : ""}">
+    data.members.map(m => `
+      <div class="chip ${m === currentUser ? "me" : ""}">
         ${escapeHTML(m)}${m === currentUser ? " (You)" : ""}
-      </div>`
-    ).join("");
+      </div>
+    `).join("");
 
+  // PAYER DROPDOWN
   const sel = document.getElementById("payerSelect");
   const previous = sel.value;
 
-  sel.innerHTML = data.members.map(m =>
-    `<option value="${escapeHTML(m)}">${escapeHTML(tr.paidByOption(m))}</option>`
-  ).join("");
+  sel.innerHTML = data.members.map(m => `
+    <option value="${escapeHTML(m)}">
+      ${escapeHTML(tr.paidByOption(m))}
+    </option>
+  `).join("");
 
-  if (data.members.includes(previous)) sel.value = previous;
-  else sel.value = currentUser;
+  if (data.members.includes(previous)) {
+    sel.value = previous;
+  } else if (data.members.includes(currentUser)) {
+    sel.value = currentUser;
+  }
 
+  // CALCULATIONS
   const paid = {};
   data.members.forEach(m => paid[m] = 0);
 
   let total = 0;
 
   expenses.forEach(e => {
-    total += Number(e.amount);
-    if (paid[e.payer] !== undefined) paid[e.payer] += Number(e.amount);
+    const amount = Number(e.amount) || 0;
+    total += amount;
+
+    if (paid[e.payer] !== undefined) {
+      paid[e.payer] += amount;
+    }
   });
 
-  const share = data.members.length ? total / data.members.length : 0;
+  const share = data.members.length
+    ? total / data.members.length
+    : 0;
 
-  document.getElementById("grandTotal").innerText = `₹${total.toFixed(2)}`;
-  document.getElementById("totalFriends").innerText = data.members.length;
-  document.getElementById("perHeadShare").innerText = `₹${share.toFixed(2)}`;
+  document.getElementById("grandTotal").innerText =
+    `₹${total.toFixed(2)}`;
 
+  document.getElementById("totalFriends").innerText =
+    data.members.length;
+
+  document.getElementById("perHeadShare").innerText =
+    `₹${share.toFixed(2)}`;
+
+  // EXPENSE TABLE
   document.getElementById("expenseTableBody").innerHTML =
-    expenses.length ? expenses.map(e => `
-      <tr>
-        <td>${escapeHTML(e.payer)}</td>
-        <td>${escapeHTML(e.title)}</td>
-        <td>₹${Number(e.amount).toFixed(2)}</td>
-        <td>
-          <button class="btn-sm"
-            onclick="deleteExpense('${e.id}')">
-            ${tr.deleteBtn}
-          </button>
-        </td>
-      </tr>
-    `).join("") :
-    `<tr><td colspan="4">${tr.noExpenses}</td></tr>`;
+    expenses.length
+      ? expenses.map(e => `
+        <tr>
+          <td>${escapeHTML(e.payer)}</td>
+          <td>${escapeHTML(e.title)}</td>
+          <td>₹${Number(e.amount).toFixed(2)}</td>
+          <td>
+            <button class="btn-sm"
+              onclick="deleteExpense('${e.id}')">
+              ${tr.deleteBtn}
+            </button>
+          </td>
+        </tr>
+      `).join("")
+      : `<tr>
+          <td colspan="4">${tr.noExpenses}</td>
+        </tr>`;
 
-  let debtors = [];
-  let creditors = [];
+  // MEMBER SUMMARY
+  const debtors = [];
+  const creditors = [];
 
   document.getElementById("memberSummaryBody").innerHTML =
     data.members.map(m => {
@@ -437,10 +525,19 @@ function drawRoom(data, expenses) {
 
       if (diff > 0.01) {
         badge = tr.getBadge(diff.toFixed(2));
-        creditors.push({ name: m, amount: diff });
+
+        creditors.push({
+          name: m,
+          amount: diff
+        });
+
       } else if (diff < -0.01) {
         badge = tr.payBadge(Math.abs(diff).toFixed(2));
-        debtors.push({ name: m, amount: Math.abs(diff) });
+
+        debtors.push({
+          name: m,
+          amount: Math.abs(diff)
+        });
       }
 
       return `
@@ -453,11 +550,17 @@ function drawRoom(data, expenses) {
       `;
     }).join("");
 
+  // FINAL SETTLEMENT
   const transfers = [];
-  let i = 0, j = 0;
+
+  let i = 0;
+  let j = 0;
 
   while (i < debtors.length && j < creditors.length) {
-    const amount = Math.min(debtors[i].amount, creditors[j].amount);
+    const amount = Math.min(
+      debtors[i].amount,
+      creditors[j].amount
+    );
 
     transfers.push({
       from: debtors[i].name,
@@ -473,43 +576,44 @@ function drawRoom(data, expenses) {
   }
 
   document.getElementById("transferList").innerHTML =
-    transfers.length ? transfers.map(x => `
-      <div class="settle-item">
-        <span>${escapeHTML(x.from)} pays ${escapeHTML(x.to)}</span>
-        <b>₹${x.amount.toFixed(2)}</b>
-      </div>
-    `).join("") :
-    `<div class="empty-note">${tr.noTransfers}</div>`;
+    transfers.length
+      ? transfers.map(x => `
+        <div class="settle-item">
+          <span>
+            ${escapeHTML(x.from)} pays ${escapeHTML(x.to)}
+          </span>
+          <b>₹${x.amount.toFixed(2)}</b>
+        </div>
+      `).join("")
+      : `<div class="empty-note">${tr.noTransfers}</div>`;
 
+  // SHARE SUMMARY
   let summary = `${data.eventName} - SplitFair\n`;
   summary += `Room Code: ${data.code}\n`;
-  summary += `Total: ₹${total.toFixed(2)}\n`;
+  summary += `Total Spend: ₹${total.toFixed(2)}\n`;
   summary += `Per Person: ₹${share.toFixed(2)}\n\n`;
 
-  summary += "Members:\n";
+  summary += "Members Paid:\n";
 
   data.members.forEach(m => {
-    summary += `${m}: ₹${(paid[m] || 0).toFixed(2)}\n`;
+    summary +=
+      `${m}: ₹${(paid[m] || 0).toFixed(2)}\n`;
   });
 
   summary += "\nFinal Transfers:\n";
 
-  transfers.forEach(x => {
-    summary += `${x.from} -> ${x.to}: ₹${x.amount.toFixed(2)}\n`;
-  });
+  if (transfers.length) {
+    transfers.forEach(x => {
+      summary +=
+        `${x.from} -> ${x.to}: ₹${x.amount.toFixed(2)}\n`;
+    });
+  } else {
+    summary += "All settled.\n";
+  }
 
   document.getElementById("waPreview").innerText = summary;
 }
 
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
 
 // START SCREEN
 function showCreateForm() {
@@ -533,33 +637,55 @@ function backToStart() {
   document.getElementById("startView").classList.remove("hidden");
 }
 
-// AUTH + RESTORE SESSION
-onAuthStateChanged(auth, async user => {
-  if (!user) {
-    console.error("User is not logged in.");
-    return;
-  }
 
-  const savedCode = sessionStorage.getItem("sf_active_code");
-  const savedUser = sessionStorage.getItem("sf_active_user");
+// RESTORE SESSION + URL CODE
+async function restoreSession() {
+  try {
+    await authPromise;
 
-  const params = new URLSearchParams(location.search);
-  const urlCode = params.get("code");
+    const params = new URLSearchParams(location.search);
+    const urlCode = params.get("code");
 
-  if (urlCode) {
-    document.getElementById("joinCodeInput").value =
-      urlCode.toUpperCase();
-  }
+    if (urlCode) {
+      document.getElementById("joinCodeInput").value =
+        urlCode.toUpperCase();
 
-  if (savedCode && savedUser) {
-    const snap = await getDoc(doc(db, "rooms", savedCode));
-
-    if (snap.exists()) {
-      enterRoom(savedCode, savedUser);
+      showJoinForm();
     }
+
+    const savedCode =
+      sessionStorage.getItem("sf_active_code");
+
+    const savedUser =
+      sessionStorage.getItem("sf_active_user");
+
+    if (savedCode && savedUser) {
+      const snap = await getDoc(doc(db, "rooms", savedCode));
+
+      if (snap.exists()) {
+        enterRoom(savedCode, savedUser);
+      }
+    }
+
+  } catch (error) {
+    console.error("Restore error:", error);
   }
+}
+
+
+// INITIALIZE
+window.addEventListener("DOMContentLoaded", () => {
+  const langSelect = document.getElementById("langSelect");
+
+  if (langSelect) {
+    currentLang = langSelect.value || "hinglish";
+  }
+
+  restoreSession();
 });
 
+
+// HTML ONCLICK FUNCTIONS
 Object.assign(window, {
   showCreateForm,
   showJoinForm,
