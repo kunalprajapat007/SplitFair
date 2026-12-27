@@ -1,4 +1,3 @@
-
 import { firebaseConfig } from "./firebase-config.js";
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -27,11 +26,21 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    try {
+      await signInAnonymously(auth);
+    } catch (error) {
+      console.error("Anonymous login failed:", error);
+      alert(error.message);
+    }
+  }
+});
+
 let activeCode = null;
 let currentUser = null;
 let unsubscribeRoom = null;
 let currentLang = "en";
-
 const I18N = {
   en: {
     fillFields: "Enter event name and your name.",
