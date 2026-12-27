@@ -415,3 +415,76 @@ th {
   font-size: 17px;
   cursor: pointer;
 }
+
+/* ===== SPLITFAIR START SCREEN ===== */
+
+.start-screen {
+  max-width: 520px;
+  margin: 55px auto;
+  padding: 35px 25px;
+  text-align: center;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 12px 35px rgba(0,0,0,0.09);
+}
+
+.start-screen h2 {
+  font-size: 30px;
+  font-weight: 800;
+  color: #172554;
+  margin-bottom: 10px;
+}
+
+.start-screen p {
+  color: #64748b;
+  margin-bottom: 30px;
+  font-size: 15px;
+}
+
+.start-screen button {
+  width: 100%;
+  min-height: 58px;
+  border: none;
+  border-radius: 14px;
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 15px;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.start-screen .btn-primary {
+  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  color: white;
+  box-shadow: 0 6px 16px rgba(37,99,235,0.25);
+}
+
+.start-screen .btn-success {
+  background: linear-gradient(135deg, #059669, #10b981);
+  color: white;
+  box-shadow: 0 6px 16px rgba(16,185,129,0.25);
+}
+
+.start-screen button:hover {
+  transform: translateY(-3px);
+  filter: brightness(1.06);
+}
+
+.start-screen button:active {
+  transform: scale(0.98);
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media(max-width:600px) {
+  .start-screen {
+    margin: 25px 10px;
+    padding: 25px 18px;
+  }
+
+  .start-screen h2 {
+    font-size: 25px;
+  }
+}
