@@ -112,50 +112,164 @@ function t() {
   return I18N[currentLang];
 }
 
+
 function changeLanguage() {
   currentLang = document.getElementById("langSelect").value;
 
-  const translations = {
-    en: {
-      welcome: "Welcome to SplitFair",
-      create: "+ Create Room",
-      join: "Join Room",
-      intro: "Split expenses easily with your friends.",
-      copy: "Copy Summary"
-    },
-
-    hinglish: {
-      welcome: "SplitFair mein aapka swagat hai",
-      create: "+ Room Banao",
-      join: "Room Join Karo",
-      intro: "Friends ke saath kharcha aasani se split karo.",
-      copy: "Summary Copy Karo"
-    },
-
-    hi: {
-      welcome: "SplitFair में आपका स्वागत है",
-      create: "+ रूम बनाएं",
-      join: "रूम जॉइन करें",
-      intro: "दोस्तों के साथ खर्च आसानी से बांटें।",
-      copy: "सारांश कॉपी करें"
-    }
+  const hi = {
+    appSubtitle: "समूह के खर्च और बराबर बंटवारे का प्लेटफॉर्म",
+    welcome: "स्प्लिटफेयर में आपका स्वागत है",
+    intro: "दोस्तों के साथ खर्च आसानी से बांटें। नया रूम बनाएं या मौजूदा रूम से जुड़ें।",
+    create: "+ नया रूम बनाएं",
+    join: "रूम से जुड़ें",
+    back: "← वापस जाएं",
+    createTitle: "नई यात्रा / पार्टी का रूम बनाएं",
+    event: "यात्रा या कार्यक्रम का नाम",
+    creator: "आपका नाम",
+    createBtn: "रूम बनाएं",
+    joinTitle: "मौजूदा रूम से जुड़ें",
+    roomCode: "रूम कोड",
+    joinBtn: "रूम से जुड़ें",
+    leave: "रूम छोड़ें / बदलें",
+    active: "सक्रिय समूह कार्यक्रम",
+    total: "कुल खर्च",
+    members: "कुल सदस्य",
+    share: "प्रति व्यक्ति बराबर हिस्सा",
+    friends: "1. जुड़े हुए दोस्त",
+    addFriend: "दूसरे दोस्त का नाम लिखें",
+    add: "+ जोड़ें",
+    expense: "2. खर्च जोड़ें",
+    expenseName: "खर्च का विवरण",
+    amount: "राशि",
+    history: "3. खर्चों की सूची",
+    paidBy: "भुगतान किसने किया",
+    item: "वस्तु / विवरण",
+    action: "कार्रवाई",
+    summary: "4. प्रत्येक सदस्य का भुगतान और स्थिति",
+    member: "सदस्य",
+    paid: "कुल भुगतान",
+    shareColumn: "हिस्सा",
+    status: "स्थिति",
+    transfers: "5. अंतिम भुगतान निपटान",
+    receipt: "6. खर्च का सारांश",
+    copy: "सारांश कॉपी करें",
+    copyCode: "रूम कोड और लिंक कॉपी करें"
   };
 
-  const x = translations[currentLang];
+  const en = {
+    appSubtitle: "Shared Room Code Group Expense & Equal Split Platform",
+    welcome: "Welcome to SplitFair",
+    intro: "Split expenses easily with your friends. Create a room or join an existing group.",
+    create: "+ Create Room",
+    join: "Join Room",
+    back: "← Back",
+    createTitle: "Create New Trip / Party Room",
+    event: "Trip or Event Name",
+    creator: "Your Name",
+    createBtn: "Create Room",
+    joinTitle: "Join Existing Room",
+    roomCode: "Room Code",
+    joinBtn: "Join Room",
+    leave: "Switch / Leave Room",
+    active: "ACTIVE GROUP EVENT",
+    total: "TOTAL SPEND",
+    members: "JOINED MEMBERS",
+    share: "EQUAL SHARE PER PERSON",
+    friends: "1. Joined Friends",
+    addFriend: "Add another friend",
+    add: "+ Add",
+    expense: "2. Add Your Expense",
+    expenseName: "Expense name",
+    amount: "Amount",
+    history: "3. Live Expense Feed",
+    paidBy: "Paid By",
+    item: "Item / Purpose",
+    action: "Action",
+    summary: "4. Individual Paid Total & Status",
+    member: "Member",
+    paid: "Total Paid",
+    shareColumn: "Share",
+    status: "Status",
+    transfers: "5. Final Direct Settlements",
+    receipt: "6. Share Summary",
+    copy: "Copy Summary",
+    copyCode: "Copy Code & Link"
+  };
 
-  document.querySelector("#startView h2").innerText = x.welcome;
-  document.querySelector("#startView p").innerText = x.intro;
+  const x = currentLang === "hi" ? hi : en;
 
-  const buttons = document.querySelectorAll("#startView button");
-  buttons[0].innerText = x.create;
-  buttons[1].innerText = x.join;
+  const setText = (id, value) => {
+    const el = document.getElementById(id);
+    if (el) el.innerText = value;
+  };
 
-  document.getElementById("copyBtn").innerText = x.copy;
+  const setPlaceholder = (id, value) => {
+    const el = document.getElementById(id);
+    if (el) el.placeholder = value;
+  };
+
+  const map = {
+    appSubtitle: "appSubtitle",
+    createTitle: "createTitle",
+    lblEventName: "event",
+    lblCreatorName: "creator",
+    btnCreateRoom: "createBtn",
+    joinTitle: "joinTitle",
+    lblRoomCode: "roomCode",
+    lblJoinName: "creator",
+    btnJoinRoom: "joinBtn",
+    leaveRoomBtn: "leave",
+    lblActiveEvent: "active",
+    lblTotalSpend: "total",
+    lblTotalFriends: "members",
+    lblPerHead: "share",
+    secMembers: "friends",
+    btnQuickAdd: "add",
+    secAddExpense: "expense",
+    secHistory: "history",
+    thPaidBy: "paidBy",
+    thItem: "item",
+    thAction: "action",
+    secSummary: "summary",
+    thFriend: "member",
+    thTotalPaid: "paid",
+    thShare: "shareColumn",
+    thStatus: "status",
+    secTransfers: "transfers",
+    secShare: "receipt",
+    copyBtn: "copy",
+    copyCodeBtn: "copyCode"
+  };
+
+  Object.entries(map).forEach(([id, key]) => {
+    setText(id, x[key]);
+  });
+
+  const startHeading = document.querySelector("#startView h2");
+  const startIntro = document.querySelector("#startView p");
+  const startButtons = document.querySelectorAll("#startView button");
+
+  if (startHeading) startHeading.innerText = x.welcome;
+  if (startIntro) startIntro.innerText = x.intro;
+  if (startButtons[0]) startButtons[0].innerText = x.create;
+  if (startButtons[1]) startButtons[1].innerText = x.join;
+
+  document.querySelectorAll("#createForm .btn-outline, #joinForm .btn-outline")
+    .forEach(el => el.innerText = x.back);
+
+  setPlaceholder("createEventName", x.event);
+  setPlaceholder("createUserName", x.creator);
+  setPlaceholder("joinCodeInput", x.roomCode);
+  setPlaceholder("joinUserName", x.creator);
+  setPlaceholder("quickAddFriend", x.addFriend);
+  setPlaceholder("expenseTitle", x.expenseName);
+  setPlaceholder("expenseAmount", x.amount);
 
   if (activeCode && latestRoomData) {
     drawRoom(latestRoomData, latestExpenses);
   }
 }
+
 
 function generateGroupCode(name) {
   const prefix =
