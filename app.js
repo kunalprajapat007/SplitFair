@@ -7,11 +7,8 @@ import {
   getAuth,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
-  signInAnonymously,
   signOut,
-  onAuthStateChanged,
-  linkWithCredential,
-  EmailAuthProvider
+  onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
@@ -30,15 +27,11 @@ const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 
-// Anonymous Login (ABHI USE HOGA)
-export async function anonymousLogin() {
-  const result = await signInAnonymously(auth);
-  return result.user;
-}
-
-// Future Email Signup
+// Signup
 export async function signupUser(email, password, role = "member") {
-  const cred = await createUserWithEmailAndPassword(auth, email, password);
+  const cred = await createUserWithEmailAndPassword(
+    auth, email, password
+  );
 
   await setDoc(doc(db, "users", cred.user.uid), {
     email: cred.user.email,
@@ -49,20 +42,13 @@ export async function signupUser(email, password, role = "member") {
   return cred.user;
 }
 
-// Future Email Login
+// Login
 export async function loginUser(email, password) {
-  const cred = await signInWithEmailAndPassword(auth, email, password);
+  const cred = await signInWithEmailAndPassword(
+    auth, email, password
+  );
+
   return cred.user;
-}
-
-// Future: Anonymous account ko email se link karna
-export async function linkAnonymousWithEmail(email, password) {
-  if (!auth.currentUser || !auth.currentUser.isAnonymous) {
-    throw new Error("Anonymous user login required.");
-  }
-
-  const credential = EmailAuthProvider.credential(email, password);
-  return await linkWithCredential(auth.currentUser, credential);
 }
 
 // Logout
@@ -70,7 +56,7 @@ export async function logoutUser() {
   await signOut(auth);
 }
 
-// Auth State
+// Auth state
 export function watchAuth(callback) {
   return onAuthStateChanged(auth, callback);
 }
@@ -80,6 +66,18 @@ export async function addItem(collectionName, data) {
   return addDoc(collection(db, collectionName), {
     ...data,
     createdAt: serverTimestamp()
+  });
+}
+
+// Firestore Live Updates
+export function watchItems(collectionName, callback) {
+  return onSnapshot(collection(db, collectionName), (snapshot) => {
+    const items = snapshot.docs.map(d => ({
+      id: d.id,
+      ...d.data()
+    }));
+
+    callback(items);
   });
 }
 
