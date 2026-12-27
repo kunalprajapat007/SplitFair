@@ -393,3 +393,25 @@ th {
     align-items: flex-start;
   }
 }
+.start-screen {
+  max-width: 500px;
+  margin: 50px auto;
+  text-align: center;
+  padding: 30px;
+}
+
+.start-screen h2 {
+  margin-bottom: 10px;
+}
+
+.start-screen p {
+  margin-bottom: 25px;
+  color: #777;
+}
+
+.start-screen button {
+  margin-bottom: 15px;
+  padding: 15px;
+  font-size: 17px;
+  cursor: pointer;
+}
