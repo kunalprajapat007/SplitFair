@@ -488,3 +488,43 @@ th {
     font-size: 25px;
   }
 }
+.start-view {
+  max-width: 450px;
+  margin: 70px auto;
+  padding: 35px 25px;
+  text-align: center;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 10px 35px rgba(0,0,0,0.10);
+}
+
+.start-btn {
+  width: 100%;
+  padding: 17px;
+  margin-top: 18px;
+  border: none;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.create-btn {
+  background: #2563eb;
+  color: white;
+}
+
+.join-btn {
+  background: #059669;
+  color: white;
+}
+
+.start-btn:hover {
+  transform: translateY(-3px);
+  filter: brightness(0.92);
+}
+
+.hidden {
+  display: none !important;
+}
