@@ -2,17 +2,18 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SplitFair — Expense Splitter</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SplitFair - Expense Splitter</title>
+  <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
 <div class="container">
 
-  <header>
-    
+  <!-- HEADER -->
+  <header id="mainHeader">
     <div>
       <h1>SplitFair</h1>
       <p id="appSubtitle">
@@ -21,179 +22,312 @@
     </div>
 
     <div class="header-actions">
+
       <select id="langSelect" class="lang-select"
         onchange="changeLanguage()">
-        <option value="en">Language: English</option>
-        <option value="hinglish">Language: Hinglish</option>
-        <option value="hi">Language: हिंदी</option>
+        <option value="en">English</option>
+        <option value="hinglish">Hinglish</option>
+        <option value="hi">हिंदी</option>
       </select>
 
-      <button id="leaveRoomBtn" class="btn-header hidden"
+      <button id="leaveRoomBtn"
+        class="btn-header hidden"
         onclick="leaveRoom()">
         Switch / Leave Room
       </button>
+
     </div>
   </header>
-<!-- START SCREEN -->
-<div id="startView" class="card start-screen">
-  <h2>Welcome to SplitFair</h2>
-  <p>Create a new room or join an existing room.</p>
 
-  <button class="btn-primary full-width"
-    onclick="showCreateForm()">
-    + Create Room
-  </button>
 
-  <button class="btn-success full-width"
-    onclick="showJoinForm()">
-    Join Room
-  </button>
-</div>
-  
+  <!-- START SCREEN -->
+  <div id="startView" class="card start-screen">
 
-<div id="lobbyView" class="hidden">
+    <h2>Welcome to SplitFair</h2>
 
-  <!-- CREATE ROOM FORM -->
-  <div id="createForm" class="card hidden">
-
-    <button class="btn-outline" onclick="backToStart()">
-      ← Back
-    </button>
-
-    <h2>Create New Trip / Party Room</h2>
-
-    <div class="field">
-      <label>Trip or Event Name</label>
-      <input type="text" id="createEventName"
-        placeholder="e.g. Udaipur Trip" />
-    </div>
-
-    <div class="field">
-      <label>Your Name</label>
-      <input type="text" id="createUserName"
-        placeholder="Enter your name" />
-    </div>
+    <p>
+      Split expenses easily with your friends.
+      Create a room or join an existing group.
+    </p>
 
     <button class="btn-primary full-width"
-      onclick="createRoom()">
-      Create Room
+      onclick="showCreateForm()">
+      + Create Room
     </button>
-
-  </div>
-
-  <!-- JOIN ROOM FORM -->
-  <div id="joinForm" class="card hidden">
-
-    <button class="btn-outline" onclick="backToStart()">
-      ← Back
-    </button>
-
-    <h2>Join Existing Room</h2>
-
-    <div class="field">
-      <label>Room Code</label>
-      <input type="text" id="joinCodeInput"
-        placeholder="e.g. TRIP-4829" />
-    </div>
-
-    <div class="field">
-      <label>Your Name</label>
-      <input type="text" id="joinUserName"
-        placeholder="Enter your name"
-        onkeypress="if(event.key==='Enter') joinRoom()" />
-    </div>
 
     <button class="btn-success full-width"
-      onclick="joinRoom()">
+      onclick="showJoinForm()">
       Join Room
     </button>
 
   </div>
 
-</div>
+
+  <!-- LOBBY -->
+  <div id="lobbyView" class="hidden">
 
 
+    <!-- CREATE ROOM FORM -->
+    <div id="createForm" class="card hidden">
+
+      <button class="btn-outline"
+        onclick="backToStart()">
+        ← Back
+      </button>
+
+      <h2 id="createTitle">
+        Create New Trip / Party Room
+      </h2>
+
+      <div class="field">
+
+        <label id="lblEventName">
+          Trip or Event Name
+        </label>
+
+        <input type="text"
+          id="createEventName"
+          placeholder="e.g. Udaipur Trip / Dinner Party">
+
+      </div>
+
+      <div class="field">
+
+        <label id="lblCreatorName">
+          Your Name
+        </label>
+
+        <input type="text"
+          id="createUserName"
+          placeholder="Enter your name">
+
+      </div>
+
+      <button id="btnCreateRoom"
+        class="btn-primary full-width"
+        onclick="createRoom()">
+
+        Create Room
+
+      </button>
+
+    </div>
+
+
+    <!-- JOIN ROOM FORM -->
+    <div id="joinForm" class="card hidden">
+
+      <button class="btn-outline"
+        onclick="backToStart()">
+        ← Back
+      </button>
+
+      <h2 id="joinTitle">
+        Join Existing Room
+      </h2>
+
+      <div class="field">
+
+        <label id="lblRoomCode">
+          Room Code
+        </label>
+
+        <input type="text"
+          id="joinCodeInput"
+          placeholder="e.g. TRIP-4829">
+
+      </div>
+
+      <div class="field">
+
+        <label id="lblJoinName">
+          Your Name
+        </label>
+
+        <input type="text"
+          id="joinUserName"
+          placeholder="Enter your name"
+          onkeypress="if(event.key==='Enter') joinRoom()">
+
+      </div>
+
+      <button id="btnJoinRoom"
+        class="btn-success full-width"
+        onclick="joinRoom()">
+
+        Join Room
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- ROOM VIEW -->
   <div id="roomView" class="hidden">
 
+
+    <!-- ROOM BANNER -->
     <div class="room-banner">
+
       <div>
+
         <div class="active-label" id="lblActiveEvent">
           ACTIVE GROUP EVENT
         </div>
+
         <h2 id="displayEventName"></h2>
+
       </div>
 
       <div class="banner-actions">
-        <span class="user-pill" id="loggedInBadge"></span>
-        <span class="code-pill" id="displayRoomCode"></span>
-        <button class="btn-outline btn-sm" id="copyCodeBtn"
+
+        <span class="user-pill"
+          id="loggedInBadge">
+        </span>
+
+        <span class="code-pill"
+          id="displayRoomCode">
+        </span>
+
+        <button class="btn-outline btn-sm"
+          id="copyCodeBtn"
           onclick="copyRoomInvite()">
+
           Copy Code & Link
+
         </button>
+
       </div>
+
     </div>
 
+
+    <!-- STATS -->
     <div class="stats-bar">
+
       <div class="stat-box">
+
         <div class="stat-label" id="lblTotalSpend">
-          TOTAL TRIP / PARTY SPEND
+          TOTAL SPEND
         </div>
-        <div class="stat-value" id="grandTotal">₹0.00</div>
+
+        <div class="stat-value" id="grandTotal">
+          ₹0.00
+        </div>
+
       </div>
 
       <div class="stat-box">
+
         <div class="stat-label" id="lblTotalFriends">
           JOINED MEMBERS
         </div>
-        <div class="stat-value" id="totalFriends">0</div>
+
+        <div class="stat-value" id="totalFriends">
+          0
+        </div>
+
       </div>
 
       <div class="stat-box">
+
         <div class="stat-label" id="lblPerHead">
           EQUAL SHARE PER PERSON
         </div>
-        <div class="stat-value success-text" id="perHeadShare">
+
+        <div class="stat-value success-text"
+          id="perHeadShare">
           ₹0.00
         </div>
+
       </div>
+
     </div>
 
+
+    <!-- MAIN GRID -->
     <div class="grid">
 
       <div>
 
+
+        <!-- MEMBERS -->
         <div class="card">
-          <h2 id="secMembers">1. Joined Friends in This Room</h2>
+
+          <h2 id="secMembers">
+            1. Joined Friends
+          </h2>
+
           <div class="chips" id="friendChips"></div>
 
           <div class="row top-space">
-            <input type="text" id="quickAddFriend"
-              placeholder="Add another friend manually (optional)"
-              onkeypress="if(event.key==='Enter') addManualFriend()" />
-            <button id="btnQuickAdd" class="btn-outline"
-              onclick="addManualFriend()">+ Add</button>
+
+            <input type="text"
+              id="quickAddFriend"
+              placeholder="Add another friend"
+              onkeypress="if(event.key==='Enter') addManualFriend()">
+
+            <button id="btnQuickAdd"
+              class="btn-outline"
+              onclick="addManualFriend()">
+
+              + Add
+
+            </button>
+
           </div>
+
         </div>
 
+
+        <!-- ADD EXPENSE -->
         <div class="card">
-          <h2 id="secAddExpense">2. Add Your Expense</h2>
+
+          <h2 id="secAddExpense">
+            2. Add Your Expense
+          </h2>
 
           <div class="row">
+
             <select id="payerSelect"></select>
-            <input type="text" id="expenseTitle" />
-            <input type="number" id="expenseAmount"
-              min="0" step="any"
-              onkeypress="if(event.key==='Enter') addExpense()" />
-            <button id="addExpenseBtn" class="btn-primary"
-              onclick="addExpense()">+ Add</button>
+
+            <input type="text"
+              id="expenseTitle"
+              placeholder="Expense name">
+
+            <input type="number"
+              id="expenseAmount"
+              min="0"
+              step="any"
+              placeholder="Amount"
+              onkeypress="if(event.key==='Enter') addExpense()">
+
+            <button id="addExpenseBtn"
+              class="btn-primary"
+              onclick="addExpense()">
+
+              + Add
+
+            </button>
+
           </div>
+
         </div>
 
+
+        <!-- EXPENSE HISTORY -->
         <div class="card">
-          <h2 id="secHistory">3. Live Expense Feed (All Members)</h2>
+
+          <h2 id="secHistory">
+            3. Live Expense Feed
+          </h2>
 
           <div class="table-wrap">
+
             <table>
+
               <thead>
                 <tr>
                   <th id="thPaidBy">Paid By</th>
@@ -202,20 +336,32 @@
                   <th id="thAction">Action</th>
                 </tr>
               </thead>
+
               <tbody id="expenseTableBody"></tbody>
+
             </table>
+
           </div>
+
         </div>
 
       </div>
 
+
       <div>
 
+
+        <!-- MEMBER SUMMARY -->
         <div class="card">
-          <h2 id="secSummary">4. Individual Paid Total & Status</h2>
+
+          <h2 id="secSummary">
+            4. Individual Paid Total & Status
+          </h2>
 
           <div class="table-wrap">
+
             <table>
+
               <thead>
                 <tr>
                   <th id="thFriend">Member</th>
@@ -224,28 +370,58 @@
                   <th id="thStatus">Status</th>
                 </tr>
               </thead>
+
               <tbody id="memberSummaryBody"></tbody>
+
             </table>
+
           </div>
+
         </div>
 
+
+        <!-- SETTLEMENT -->
         <div class="card">
-          <h2 id="secTransfers">5. Final Direct Settlements</h2>
+
+          <h2 id="secTransfers">
+            5. Final Direct Settlements
+          </h2>
+
           <div id="transferList"></div>
+
         </div>
 
+
+        <!-- SHARE SUMMARY -->
         <div class="card">
-          <h2 id="secShare">6. Share Summary</h2>
-          <button id="copyBtn" class="btn-success full-width"
-            onclick="copyReceipt()">Copy Summary</button>
+
+          <h2 id="secShare">
+            6. Share Summary
+          </h2>
+
+          <button id="copyBtn"
+            class="btn-success full-width"
+            onclick="copyReceipt()">
+
+            Copy Summary
+
+          </button>
+
           <div class="wa-box" id="waPreview"></div>
+
         </div>
 
       </div>
+
     </div>
+
   </div>
 
 </div>
+
+
+<!-- JAVASCRIPT -->
 <script type="module" src="app.js"></script>
+
 </body>
 </html>
