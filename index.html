@@ -1,41 +1,220 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Firebase Auth &amp; Firestore App</title>
+  <title>SplitFair — Expense Splitter</title>
   <link rel="stylesheet" href="style.css" />
+  <script src="script.js" defer></script>
 </head>
 <body>
-  <main class="container">
-    <h1>Firebase Web App</h1>
-    <p id="status" class="status">Status: Checking...</p>
 
-    <section id="auth-section" class="card">
-      <h2>Login / Sign Up</h2>
-      <input id="email" type="email" placeholder="Email daalein" required />
-      <input id="password" type="password" placeholder="Password (min 6 chars)" required />
-      <div class="btn-row">
-        <button id="signup-btn" type="button">Sign Up</button>
-        <button id="login-btn" type="button" class="secondary">Login</button>
+<div class="container">
+
+  <header>
+    <div>
+      <h1>SplitFair</h1>
+      <p id="appSubtitle">
+        Shared Room Code Group Expense & Equal Split Platform
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <select id="langSelect" class="lang-select"
+        onchange="changeLanguage()">
+        <option value="en">Language: English</option>
+        <option value="hinglish">Language: Hinglish</option>
+        <option value="hi">Language: हिंदी</option>
+      </select>
+
+      <button id="leaveRoomBtn" class="btn-header hidden"
+        onclick="leaveRoom()">
+        Switch / Leave Room
+      </button>
+    </div>
+  </header>
+
+  <div id="lobbyView" class="lobby-grid">
+
+    <div class="card">
+      <h2 id="createTitle">Create New Trip / Party Room</h2>
+
+      <div class="field">
+        <label id="lblEventName">Trip or Event Name</label>
+        <input type="text" id="createEventName"
+          placeholder="e.g., Udaipur Trip / Dinner Party" />
       </div>
-    </section>
 
-    <section id="app-section" class="card hidden">
-      <div class="header-row">
-        <span id="user-info"></span>
-        <button id="logout-btn" type="button" class="danger">Logout</button>
+      <div class="field">
+        <label id="lblCreatorName">Your Name</label>
+        <input type="text" id="createUserName"
+          placeholder="Enter your name" />
       </div>
 
-      <form id="item-form" class="item-form">
-        <input id="item-input" type="text" placeholder="Naya item likhein..." required />
-        <button type="submit">Add</button>
-      </form>
+      <button id="btnCreateRoom" class="btn-primary"
+        style="width:100%;" onclick="createRoom()">
+        Generate General Group Code & Enter
+      </button>
+    </div>
 
-      <ul id="items-list" class="items-list"></ul>
-    </section>
-  </main>
+    <div class="card">
+      <h2 id="joinTitle">Join Existing Room with Code</h2>
 
-  <script type="module" src="app.js"></script>
+      <div class="field">
+        <label id="lblRoomCode">General Group Code</label>
+        <input type="text" id="joinCodeInput"
+          placeholder="e.g., TRIP-4829" />
+      </div>
+
+      <div class="field">
+        <label id="lblJoinName">Your Name</label>
+        <input type="text" id="joinUserName"
+          placeholder="Enter your name to join"
+          onkeypress="if(event.key==='Enter') joinRoom()" />
+      </div>
+
+      <button id="btnJoinRoom" class="btn-success"
+        style="width:100%;" onclick="joinRoom()">
+        Join Room & View Live Status
+      </button>
+    </div>
+
+  </div>
+
+  <div id="roomView" class="hidden">
+
+    <div class="room-banner">
+      <div>
+        <div class="active-label" id="lblActiveEvent">
+          ACTIVE GROUP EVENT
+        </div>
+        <h2 id="displayEventName"></h2>
+      </div>
+
+      <div class="banner-actions">
+        <span class="user-pill" id="loggedInBadge"></span>
+        <span class="code-pill" id="displayRoomCode"></span>
+        <button class="btn-outline btn-sm" id="copyCodeBtn"
+          onclick="copyRoomInvite()">
+          Copy Code & Link
+        </button>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-box">
+        <div class="stat-label" id="lblTotalSpend">
+          TOTAL TRIP / PARTY SPEND
+        </div>
+        <div class="stat-value" id="grandTotal">₹0.00</div>
+      </div>
+
+      <div class="stat-box">
+        <div class="stat-label" id="lblTotalFriends">
+          JOINED MEMBERS
+        </div>
+        <div class="stat-value" id="totalFriends">0</div>
+      </div>
+
+      <div class="stat-box">
+        <div class="stat-label" id="lblPerHead">
+          EQUAL SHARE PER PERSON
+        </div>
+        <div class="stat-value success-text" id="perHeadShare">
+          ₹0.00
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+
+      <div>
+
+        <div class="card">
+          <h2 id="secMembers">1. Joined Friends in This Room</h2>
+          <div class="chips" id="friendChips"></div>
+
+          <div class="row top-space">
+            <input type="text" id="quickAddFriend"
+              placeholder="Add another friend manually (optional)"
+              onkeypress="if(event.key==='Enter') addManualFriend()" />
+            <button id="btnQuickAdd" class="btn-outline"
+              onclick="addManualFriend()">+ Add</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 id="secAddExpense">2. Add Your Expense</h2>
+
+          <div class="row">
+            <select id="payerSelect"></select>
+            <input type="text" id="expenseTitle" />
+            <input type="number" id="expenseAmount"
+              min="0" step="any"
+              onkeypress="if(event.key==='Enter') addExpense()" />
+            <button id="addExpenseBtn" class="btn-primary"
+              onclick="addExpense()">+ Add</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 id="secHistory">3. Live Expense Feed (All Members)</h2>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th id="thPaidBy">Paid By</th>
+                  <th id="thItem">Item / Purpose</th>
+                  <th id="thAmount">Amount</th>
+                  <th id="thAction">Action</th>
+                </tr>
+              </thead>
+              <tbody id="expenseTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <div>
+
+        <div class="card">
+          <h2 id="secSummary">4. Individual Paid Total & Status</h2>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th id="thFriend">Member</th>
+                  <th id="thTotalPaid">Total Paid</th>
+                  <th id="thShare">Share</th>
+                  <th id="thStatus">Status</th>
+                </tr>
+              </thead>
+              <tbody id="memberSummaryBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 id="secTransfers">5. Final Direct Settlements</h2>
+          <div id="transferList"></div>
+        </div>
+
+        <div class="card">
+          <h2 id="secShare">6. Share Summary</h2>
+          <button id="copyBtn" class="btn-success full-width"
+            onclick="copyReceipt()">Copy Summary</button>
+          <div class="wa-box" id="waPreview"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
 </body>
 </html>
