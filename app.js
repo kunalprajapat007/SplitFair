@@ -642,3 +642,15 @@ window.addEventListener("DOMContentLoaded", () => {
     enterRoom(savedCode, savedUser);
   }
 });
+// Make functions accessible to HTML onclick attributes
+Object.assign(window, {
+  changeLanguage,
+  createRoom,
+  joinRoom,
+  leaveRoom,
+  addManualFriend,
+  addExpense,
+  deleteExpense,
+  copyRoomInvite,
+  copyReceipt
+});
