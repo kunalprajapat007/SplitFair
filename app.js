@@ -55,221 +55,245 @@ const authPromise = new Promise((resolve, reject) => {
   });
 });
 
-const I18N = {
-  en: {
-    fillFields: "Enter event name and your name.",
-    fillJoin: "Enter room code and your name.",
-    codeNotFound: "Room not found. Check the room code.",
-    invalidExpense: "Enter a valid item and amount.",
-    noExpenses: "No expenses added yet.",
-    noTransfers: "All balances are settled.",
-    deleteBtn: "Delete",
-    paidByOption: n => `${n} paid`,
-    evenBadge: "Settled",
-    getBadge: a => `Get Back: ₹${a}`,
-    payBadge: a => `To Pay: ₹${a}`,
-    loggedInAs: n => `User: ${n}`,
-    codeCopied: "Room invite copied!",
-    summaryCopied: "Summary copied!"
-  },
+  const I18N = {
+    en: {
+      appSubtitle: "Shared Room Code Group Expense & Equal Split Platform",
+      leaveRoom: "Switch / Leave Room",
+      createTitle: "Create New Trip / Party Room",
+      lblEventName: "Trip or Event Name",
+      createEventPh: "e.g., Udaipur Trip / Dinner Party",
+      lblCreatorName: "Your Name",
+      yourNamePh: "Enter your name",
+      btnCreateRoom: "Generate General Group Code & Enter",
+      joinTitle: "Join Existing Room with Code",
+      lblRoomCode: "General Group Code",
+      lblJoinName: "Your Name",
+      btnJoinRoom: "Join Room & View Live Status",
+      lblActiveEvent: "ACTIVE GROUP EVENT",
+      loggedInAs: (u) => `Logged in as: ${u}`,
+      copyCodeBtn: "Copy Code & Link",
+      lblTotalSpend: "TOTAL TRIP / PARTY SPEND",
+      lblTotalFriends: "JOINED MEMBERS",
+      lblPerHead: "EQUAL SHARE PER PERSON",
+      secMembers: "1. Joined Friends in This Room",
+      quickAddPh: "Add another friend manually (optional)",
+      btnQuickAdd: "+ Add",
+      secAddExpense: "2. Add Your Expense",
+      paidByOption: (name) => `${name} paid`,
+      expensePh: "Item or purpose (Hotel, Fuel, Food)",
+      amountPh: "Amount (₹)",
+      addExpense: "+ Add",
+      secHistory: "3. Live Expense Feed (All Members)",
+      thPaidBy: "Paid By",
+      thItem: "Item / Purpose",
+      thAmount: "Amount",
+      thAction: "Action",
+      noExpenses: "No expenses added yet.",
+      deleteBtn: "Delete",
+      secSummary: "4. Individual Paid Total & Status",
+      thFriend: "Member",
+      thTotalPaid: "Total Paid",
+      thShare: "Share",
+      thStatus: "Status",
+      evenBadge: "Settled (₹0)",
+      getBadge: (amt) => `Get Back: +₹${amt}`,
+      payBadge: (amt) => `To Pay: ₹${amt}`,
+      secTransfers: "5. Final Direct Settlements",
+      noTransfers: "All balances are settled.",
+      transferText: (from, to) => `<b>${from}</b> pays <b>${to}</b>`,
+      secShare: "6. Share Summary",
+      copyBtn: "Copy Summary",
+      codeCopied: (c) => `Group Code ${c} and share link copied!`,
+      summaryCopied: "Final summary copied!",
+      fillFields: "Please enter both Event Name and Your Name.",
+      fillJoin: "Please enter both Group Code and Your Name.",
+      codeNotFound: "Room code not found on this browser. Create a room first or open the shared link.",
+      invalidExpense: "Enter a valid item name and amount greater than 0.",
+      waTitle: "Live Split Summary",
+      waCode: "Group Code",
+      waTotal: "Total Spend",
+      waPerHead: "Equal Share",
+      waPaidHeader: "Total Paid by Each Member:",
+      waSettleHeader: "Final Transfers:",
+      waNone: "Settled."
+    },
+    hinglish: {
+      appSubtitle: "General Group Code Se Sab Friends Join Karein Aur Apna Kharcha Add Karein",
+      leaveRoom: "Room Badlein / Bahar Jayein",
+      createTitle: "Naya Trip / Party Room Banayein",
+      lblEventName: "Trip ya Event ka Naam",
+      createEventPh: "jaise Udaipur Trip / Dinner Party",
+      lblCreatorName: "Aapka Naam",
+      yourNamePh: "Apna naam likhein",
+      btnCreateRoom: "General Group Code Banayein & Enter Karein",
+      joinTitle: "Group Code Se Room Join Karein",
+      lblRoomCode: "General Group Code",
+      lblJoinName: "Aapka Naam",
+      btnJoinRoom: "Room Join Karein & Live Status Dekhein",
+      lblActiveEvent: "ACTIVE GROUP EVENT",
+      loggedInAs: (u) => `Login: ${u}`,
+      copyCodeBtn: "Code & Link Copy Karein",
+      lblTotalSpend: "PURI TRIP / PARTY KA TOTAL KHARCHA",
+      lblTotalFriends: "JOINED FRIENDS",
+      lblPerHead: "HAR DOST KA BARABAR HISSA",
+      secMembers: "1. Is Room Mein Joined Friends",
+      quickAddPh: "Kisi aur dost ka naam add karein (optional)",
+      btnQuickAdd: "+ Add",
+      secAddExpense: "2. Apna Kharcha Add Karein",
+      paidByOption: (name) => `${name} ne pay kiya`,
+      expensePh: "Cheez ka naam (Hotel, Petrol, Khana)",
+      amountPh: "Amount (₹)",
+      addExpense: "+ Add",
+      secHistory: "3. Live Expense List (Sabka Kharcha)",
+      thPaidBy: "Kisne Pay Kiya",
+      thItem: "Cheez / Detail",
+      thAmount: "Amount",
+      thAction: "Action",
+      noExpenses: "Abhi tak koi kharcha add nahi hua hai.",
+      deleteBtn: "Delete",
+      secSummary: "4. Har Dost Ka Total Paid & Hisab",
+      thFriend: "Dost",
+      thTotalPaid: "Total Paid",
+      thShare: "Hissa",
+      thStatus: "Status",
+      evenBadge: "Barabar (₹0)",
+      getBadge: (amt) => `Wapas Milega: +₹${amt}`,
+      payBadge: (amt) => `Dena Hai: ₹${amt}`,
+      secTransfers: "5. Final Direct Transfer",
+      noTransfers: "Sabka hisab barabar hai.",
+      transferText: (from, to) => `<b>${from}</b> → <b>${to}</b> ko dega`,
+      secShare: "6. Summary Share Karein",
+      copyBtn: "Copy Summary",
+      codeCopied: (c) => `Group Code ${c} aur link copy ho gaya! Doston ko bhejein.`,
+      summaryCopied: "Hisab summary copy ho gayi!",
+      fillFields: "Event ka naam aur apna naam dono dalein.",
+      fillJoin: "Group Code aur apna naam dono dalein.",
+      codeNotFound: "Yeh Group Code nahi mila. Pehle room banayein ya shared link kholein.",
+      invalidExpense: "Sahi item naam aur 0 se bada amount dalein.",
+      waTitle: "Live Hisab Summary",
+      waCode: "Group Code",
+      waTotal: "Total Kharcha",
+      waPerHead: "Per Person Hissa",
+      waPaidHeader: "Kisne Kitna Pay Kiya:",
+      waSettleHeader: "Final Transfer:",
+      waNone: "Hisab barabar hai."
+    },
+    hi: {
+      appSubtitle: "जनरल ग्रुप कोड से सभी दोस्त जुड़ें और अपना खर्च जोड़ें",
+      leaveRoom: "रूम बदलें / बाहर जाएं",
+      createTitle: "नया ट्रिप / पार्टी रूम बनाएं",
+      lblEventName: "ट्रिप या इवेंट का नाम",
+      createEventPh: "जैसे उदयपुर ट्रिप / डिनर पार्टी",
+      lblCreatorName: "आपका नाम",
+      yourNamePh: "अपना नाम लिखें",
+      btnCreateRoom: "जनरल ग्रुप कोड बनाएं और प्रवेश करें",
+      joinTitle: "ग्रुप कोड से रूम में जुड़ें",
+      lblRoomCode: "जनरल ग्रुप कोड",
+      lblJoinName: "आपका नाम",
+      btnJoinRoom: "रूम जॉइन करें और लाइव स्थिति देखें",
+      lblActiveEvent: "सक्रिय ग्रुप इवेंट",
+      loggedInAs: (u) => `लॉगिन: ${u}`,
+      copyCodeBtn: "कोड और लिंक कॉपी करें",
+      lblTotalSpend: "पूरी ट्रिप / पार्टी का कुल खर्च",
+      lblTotalFriends: "जुड़े हुए दोस्त",
+      lblPerHead: "प्रति व्यक्ति बराबर हिस्सा",
+      secMembers: "1. इस रूम में जुड़े दोस्त",
+      quickAddPh: "किसी अन्य दोस्त का नाम जोड़ें (वैकल्पिक)",
+      btnQuickAdd: "+ जोड़ें",
+      secAddExpense: "2. अपना खर्च जोड़ें",
+      paidByOption: (name) => `${name} ने चुकाया`,
+      expensePh: "विवरण (होटल, पेट्रोल, खाना)",
+      amountPh: "राशि (₹)",
+      addExpense: "+ जोड़ें",
+      secHistory: "3. लाइव खर्च सूची",
+      thPaidBy: "किसने चुकाया",
+      thItem: "विवरण",
+      thAmount: "राशि",
+      thAction: "कार्रवाई",
+      noExpenses: "अभी तक कोई खर्च नहीं जोड़ा गया है।",
+      deleteBtn: "हटाएं",
+      secSummary: "4. कुल भुगतान और हिसाब",
+      thFriend: "दोस्त",
+      thTotalPaid: "कुल चुकाया",
+      thShare: "हिस्सा",
+      thStatus: "स्थिति",
+      evenBadge: "बराबर (₹0)",
+      getBadge: (amt) => `वापस मिलेगा: +₹${amt}`,
+      payBadge: (amt) => `देना है: ₹${amt}`,
+      secTransfers: "5. अंतिम भुगतान",
+      noTransfers: "सभी हिसाब बराबर हैं।",
+      transferText: (from, to) => `<b>${from}</b> → <b>${to}</b> को देगा`,
+      secShare: "6. सारांश साझा करें",
+      copyBtn: "सारांश कॉपी करें",
+      codeCopied: (c) => `ग्रुप कोड ${c} और लिंक कॉपी हो गया!`,
+      summaryCopied: "सारांश कॉपी हो गया!",
+      fillFields: "इवेंट का नाम और अपना नाम दोनों दर्ज करें।",
+      fillJoin: "ग्रुप कोड और अपना नाम दोनों दर्ज करें।",
+      codeNotFound: "यह ग्रुप कोड नहीं मिला। पहले नया रूम बनाएं।",
+      invalidExpense: "सही विवरण और 0 से बड़ी राशि दर्ज करें।",
+      waTitle: "लाइव हिसाब सारांश",
+      waCode: "ग्रुप कोड",
+      waTotal: "कुल खर्च",
+      waPerHead: "प्रति व्यक्ति हिस्सा",
+      waPaidHeader: "किसने कितना चुकाया:",
+      waSettleHeader: "अंतिम भुगतान:",
+      waNone: "हिसाब बराबर है।"
+    }
+  };
 
-  hinglish: {
-    fillFields: "Event aur apna naam likho.",
-    fillJoin: "Room code aur apna naam likho.",
-    codeNotFound: "Room nahi mila. Code check karo.",
-    invalidExpense: "Sahi item aur amount likho.",
-    noExpenses: "Abhi koi kharcha nahi hai.",
-    noTransfers: "Sabka hisab barabar hai.",
-    deleteBtn: "Delete",
-    paidByOption: n => `${n} ne pay kiya`,
-    evenBadge: "Barabar",
-    getBadge: a => `Wapas: ₹${a}`,
-    payBadge: a => `Dena hai: ₹${a}`,
-    loggedInAs: n => `User: ${n}`,
-    codeCopied: "Room invite copy ho gaya!",
-    summaryCopied: "Summary copy ho gayi!"
-  },
+  let currentLang = "en";
+  let activeCode = null;
+  let currentUser = null;
 
-  hi: {
-    fillFields: "इवेंट और अपना नाम लिखें।",
-    fillJoin: "रूम कोड और अपना नाम लिखें।",
-    codeNotFound: "रूम नहीं मिला। कोड चेक करें।",
-    invalidExpense: "सही विवरण और राशि लिखें।",
-    noExpenses: "अभी कोई खर्च नहीं है।",
-    noTransfers: "सभी का हिसाब बराबर है।",
-    deleteBtn: "हटाएं",
-    paidByOption: n => `${n} ने भुगतान किया`,
-    evenBadge: "बराबर",
-    getBadge: a => `वापस: ₹${a}`,
-    payBadge: a => `देना है: ₹${a}`,
-    loggedInAs: n => `यूजर: ${n}`,
-    codeCopied: "रूम लिंक कॉपी हो गया!",
-    summaryCopied: "सारांश कॉपी हो गया!"
+  function t() { return I18N[currentLang]; }
+
+  function changeLanguage() {
+    currentLang = document.getElementById("langSelect").value;
+    applyStaticTexts();
+    if (activeCode) renderRoom();
   }
-};
 
-function t() {
-  return I18N[currentLang];
-}
-
-
-function changeLanguage() {
-  currentLang = document.getElementById("langSelect").value;
-
-  const hi = {
-    appSubtitle: "समूह के खर्च और बराबर बंटवारे का प्लेटफॉर्म",
-    welcome: "स्प्लिटफेयर में आपका स्वागत है",
-    intro: "दोस्तों के साथ खर्च आसानी से बांटें। नया रूम बनाएं या मौजूदा रूम से जुड़ें।",
-    create: "+ नया रूम बनाएं",
-    join: "रूम से जुड़ें",
-    back: "← वापस जाएं",
-    createTitle: "नई यात्रा / पार्टी का रूम बनाएं",
-    event: "यात्रा या कार्यक्रम का नाम",
-    creator: "आपका नाम",
-    createBtn: "रूम बनाएं",
-    joinTitle: "मौजूदा रूम से जुड़ें",
-    roomCode: "रूम कोड",
-    joinBtn: "रूम से जुड़ें",
-    leave: "रूम छोड़ें / बदलें",
-    active: "सक्रिय समूह कार्यक्रम",
-    total: "कुल खर्च",
-    members: "कुल सदस्य",
-    share: "प्रति व्यक्ति बराबर हिस्सा",
-    friends: "1. जुड़े हुए दोस्त",
-    addFriend: "दूसरे दोस्त का नाम लिखें",
-    add: "+ जोड़ें",
-    expense: "2. खर्च जोड़ें",
-    expenseName: "खर्च का विवरण",
-    amount: "राशि",
-    history: "3. खर्चों की सूची",
-    paidBy: "भुगतान किसने किया",
-    item: "वस्तु / विवरण",
-    action: "कार्रवाई",
-    summary: "4. प्रत्येक सदस्य का भुगतान और स्थिति",
-    member: "सदस्य",
-    paid: "कुल भुगतान",
-    shareColumn: "हिस्सा",
-    status: "स्थिति",
-    transfers: "5. अंतिम भुगतान निपटान",
-    receipt: "6. खर्च का सारांश",
-    copy: "सारांश कॉपी करें",
-    copyCode: "रूम कोड और लिंक कॉपी करें"
-  };
-
-  const en = {
-    appSubtitle: "Shared Room Code Group Expense & Equal Split Platform",
-    welcome: "Welcome to SplitFair",
-    intro: "Split expenses easily with your friends. Create a room or join an existing group.",
-    create: "+ Create Room",
-    join: "Join Room",
-    back: "← Back",
-    createTitle: "Create New Trip / Party Room",
-    event: "Trip or Event Name",
-    creator: "Your Name",
-    createBtn: "Create Room",
-    joinTitle: "Join Existing Room",
-    roomCode: "Room Code",
-    joinBtn: "Join Room",
-    leave: "Switch / Leave Room",
-    active: "ACTIVE GROUP EVENT",
-    total: "TOTAL SPEND",
-    members: "JOINED MEMBERS",
-    share: "EQUAL SHARE PER PERSON",
-    friends: "1. Joined Friends",
-    addFriend: "Add another friend",
-    add: "+ Add",
-    expense: "2. Add Your Expense",
-    expenseName: "Expense name",
-    amount: "Amount",
-    history: "3. Live Expense Feed",
-    paidBy: "Paid By",
-    item: "Item / Purpose",
-    action: "Action",
-    summary: "4. Individual Paid Total & Status",
-    member: "Member",
-    paid: "Total Paid",
-    shareColumn: "Share",
-    status: "Status",
-    transfers: "5. Final Direct Settlements",
-    receipt: "6. Share Summary",
-    copy: "Copy Summary",
-    copyCode: "Copy Code & Link"
-  };
-
-  const x = currentLang === "hi" ? hi : en;
-
-  const setText = (id, value) => {
-    const el = document.getElementById(id);
-    if (el) el.innerText = value;
-  };
-
-  const setPlaceholder = (id, value) => {
-    const el = document.getElementById(id);
-    if (el) el.placeholder = value;
-  };
-
-  const map = {
-    appSubtitle: "appSubtitle",
-    createTitle: "createTitle",
-    lblEventName: "event",
-    lblCreatorName: "creator",
-    btnCreateRoom: "createBtn",
-    joinTitle: "joinTitle",
-    lblRoomCode: "roomCode",
-    lblJoinName: "creator",
-    btnJoinRoom: "joinBtn",
-    leaveRoomBtn: "leave",
-    lblActiveEvent: "active",
-    lblTotalSpend: "total",
-    lblTotalFriends: "members",
-    lblPerHead: "share",
-    secMembers: "friends",
-    btnQuickAdd: "add",
-    secAddExpense: "expense",
-    secHistory: "history",
-    thPaidBy: "paidBy",
-    thItem: "item",
-    thAction: "action",
-    secSummary: "summary",
-    thFriend: "member",
-    thTotalPaid: "paid",
-    thShare: "shareColumn",
-    thStatus: "status",
-    secTransfers: "transfers",
-    secShare: "receipt",
-    copyBtn: "copy",
-    copyCodeBtn: "copyCode"
-  };
-
-  Object.entries(map).forEach(([id, key]) => {
-    setText(id, x[key]);
-  });
-
-  const startHeading = document.querySelector("#startView h2");
-  const startIntro = document.querySelector("#startView p");
-  const startButtons = document.querySelectorAll("#startView button");
-
-  if (startHeading) startHeading.innerText = x.welcome;
-  if (startIntro) startIntro.innerText = x.intro;
-  if (startButtons[0]) startButtons[0].innerText = x.create;
-  if (startButtons[1]) startButtons[1].innerText = x.join;
-
-  document.querySelectorAll("#createForm .btn-outline, #joinForm .btn-outline")
-    .forEach(el => el.innerText = x.back);
-
-  setPlaceholder("createEventName", x.event);
-  setPlaceholder("createUserName", x.creator);
-  setPlaceholder("joinCodeInput", x.roomCode);
-  setPlaceholder("joinUserName", x.creator);
-  setPlaceholder("quickAddFriend", x.addFriend);
-  setPlaceholder("expenseTitle", x.expenseName);
-  setPlaceholder("expenseAmount", x.amount);
-
-  if (activeCode && latestRoomData) {
-    drawRoom(latestRoomData, latestExpenses);
+  function applyStaticTexts() {
+    const tr = t();
+    document.getElementById("appSubtitle").innerText = tr.appSubtitle;
+    document.getElementById("leaveRoomBtn").innerText = tr.leaveRoom;
+    document.getElementById("createTitle").innerText = tr.createTitle;
+    document.getElementById("lblEventName").innerText = tr.lblEventName;
+    document.getElementById("createEventName").placeholder = tr.createEventPh;
+    document.getElementById("lblCreatorName").innerText = tr.lblCreatorName;
+    document.getElementById("createUserName").placeholder = tr.yourNamePh;
+    document.getElementById("btnCreateRoom").innerText = tr.btnCreateRoom;
+    document.getElementById("joinTitle").innerText = tr.joinTitle;
+    document.getElementById("lblRoomCode").innerText = tr.lblRoomCode;
+    document.getElementById("lblJoinName").innerText = tr.lblJoinName;
+    document.getElementById("joinUserName").placeholder = tr.yourNamePh;
+    document.getElementById("btnJoinRoom").innerText = tr.btnJoinRoom;
+    document.getElementById("lblActiveEvent").innerText = tr.lblActiveEvent;
+    document.getElementById("copyCodeBtn").innerText = tr.copyCodeBtn;
+    document.getElementById("lblTotalSpend").innerText = tr.lblTotalSpend;
+    document.getElementById("lblTotalFriends").innerText = tr.lblTotalFriends;
+    document.getElementById("lblPerHead").innerText = tr.lblPerHead;
+    document.getElementById("secMembers").innerText = tr.secMembers;
+    document.getElementById("quickAddFriend").placeholder = tr.quickAddPh;
+    document.getElementById("btnQuickAdd").innerText = tr.btnQuickAdd;
+    document.getElementById("secAddExpense").innerText = tr.secAddExpense;
+    document.getElementById("expenseTitle").placeholder = tr.expensePh;
+    document.getElementById("expenseAmount").placeholder = tr.amountPh;
+    document.getElementById("addExpenseBtn").innerText = tr.addExpense;
+    document.getElementById("secHistory").innerText = tr.secHistory;
+    document.getElementById("thPaidBy").innerText = tr.thPaidBy;
+    document.getElementById("thItem").innerText = tr.thItem;
+    document.getElementById("thAmount").innerText = tr.thAmount;
+    document.getElementById("thAction").innerText = tr.thAction;
+    document.getElementById("secSummary").innerText = tr.secSummary;
+    document.getElementById("thFriend").innerText = tr.thFriend;
+    document.getElementById("thTotalPaid").innerText = tr.thTotalPaid;
+    document.getElementById("thShare").innerText = tr.thShare;
+    document.getElementById("thStatus").innerText = tr.thStatus;
+    document.getElementById("secTransfers").innerText = tr.secTransfers;
+    document.getElementById("secShare").innerText = tr.secShare;
+    document.getElementById("copyBtn").innerText = tr.copyBtn;
   }
-}
-
 
 function generateGroupCode(name) {
   const prefix =
