@@ -241,9 +241,7 @@ const authPromise = new Promise((resolve, reject) => {
     }
   };
 
-  let currentLang = "en";
-  let activeCode = null;
-  let currentUser = null;
+
 
   function t() { return I18N[currentLang]; }
 
