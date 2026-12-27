@@ -1,3 +1,4 @@
+
 import { firebaseConfig } from "./firebase-config.js";
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -6,8 +7,11 @@ import {
   getAuth,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  signInAnonymously,
   signOut,
-  onAuthStateChanged
+  onAuthStateChanged,
+  linkWithCredential,
+  EmailAuthProvider
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
@@ -21,26 +25,44 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-
 const app = initializeApp(firebaseConfig);
+
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 
-// Signup (user doc + default role ke saath)
+// Anonymous Login (ABHI USE HOGA)
+export async function anonymousLogin() {
+  const result = await signInAnonymously(auth);
+  return result.user;
+}
+
+// Future Email Signup
 export async function signupUser(email, password, role = "member") {
   const cred = await createUserWithEmailAndPassword(auth, email, password);
+
   await setDoc(doc(db, "users", cred.user.uid), {
     email: cred.user.email,
     role,
     createdAt: serverTimestamp()
   });
+
   return cred.user;
 }
 
-// Login
+// Future Email Login
 export async function loginUser(email, password) {
   const cred = await signInWithEmailAndPassword(auth, email, password);
   return cred.user;
+}
+
+// Future: Anonymous account ko email se link karna
+export async function linkAnonymousWithEmail(email, password) {
+  if (!auth.currentUser || !auth.currentUser.isAnonymous) {
+    throw new Error("Anonymous user login required.");
+  }
+
+  const credential = EmailAuthProvider.credential(email, password);
+  return await linkWithCredential(auth.currentUser, credential);
 }
 
 // Logout
@@ -48,18 +70,12 @@ export async function logoutUser() {
   await signOut(auth);
 }
 
-// Auth state aur role check
-onAuthStateChanged(auth, async (user) => {
-  if (!user) {
-    console.log("Logged out");
-    return;
-  }
-  const snap = await getDoc(doc(db, "users", user.uid));
-  const role = snap.exists() ? snap.data().role : "member";
-  console.log("Logged in:", user.email, "Role:", role);
-});
+// Auth State
+export function watchAuth(callback) {
+  return onAuthStateChanged(auth, callback);
+}
 
-// Firestore mein naya document save karna
+// Firestore Add Item
 export async function addItem(collectionName, data) {
   return addDoc(collection(db, collectionName), {
     ...data,
@@ -67,10 +83,14 @@ export async function addItem(collectionName, data) {
   });
 }
 
-// Firestore se live updates sunna
+// Firestore Live Updates
 export function watchItems(collectionName, callback) {
   return onSnapshot(collection(db, collectionName), (snapshot) => {
-    const items = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const items = snapshot.docs.map((d) => ({
+      id: d.id,
+      ...d.data()
+    }));
+
     callback(items);
   });
 }
