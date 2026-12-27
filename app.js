@@ -660,8 +660,36 @@ window.addEventListener("DOMContentLoaded", () => {
     enterRoom(savedCode, savedUser);
   }
 });
+
+// Show Create Room screen
+function showCreateForm() {
+  document.getElementById("startView").classList.add("hidden");
+  document.getElementById("lobbyView").classList.remove("hidden");
+  document.getElementById("createForm").classList.remove("hidden");
+  document.getElementById("joinForm").classList.add("hidden");
+}
+
+// Show Join Room screen
+function showJoinForm() {
+  document.getElementById("startView").classList.add("hidden");
+  document.getElementById("lobbyView").classList.remove("hidden");
+  document.getElementById("joinForm").classList.remove("hidden");
+  document.getElementById("createForm").classList.add("hidden");
+}
+
+// Back to starting screen
+function backToStart() {
+  document.getElementById("lobbyView").classList.add("hidden");
+  document.getElementById("createForm").classList.add("hidden");
+  document.getElementById("joinForm").classList.add("hidden");
+  document.getElementById("startView").classList.remove("hidden");
+}
+
 // Make functions accessible to HTML onclick attributes
 Object.assign(window, {
+  showCreateForm,
+  showJoinForm,
+  backToStart,
   changeLanguage,
   createRoom,
   joinRoom,
