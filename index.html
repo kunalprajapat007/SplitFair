@@ -12,6 +12,7 @@
 <div class="container">
 
   <header>
+    
     <div>
       <h1>SplitFair</h1>
       <p id="appSubtitle">
@@ -33,53 +34,84 @@
       </button>
     </div>
   </header>
+<!-- START SCREEN -->
+<div id="startView" class="card start-screen">
+  <h2>Welcome to SplitFair</h2>
+  <p>Create a new room or join an existing room.</p>
 
-  <div id="lobbyView" class="lobby-grid">
+  <button class="btn-primary full-width"
+    onclick="showCreateForm()">
+    + Create Room
+  </button>
 
-    <div class="card">
-      <h2 id="createTitle">Create New Trip / Party Room</h2>
+  <button class="btn-success full-width"
+    onclick="showJoinForm()">
+    Join Room
+  </button>
+</div>
+  
 
-      <div class="field">
-        <label id="lblEventName">Trip or Event Name</label>
-        <input type="text" id="createEventName"
-          placeholder="e.g., Udaipur Trip / Dinner Party" />
-      </div>
+<div id="lobbyView" class="hidden">
 
-      <div class="field">
-        <label id="lblCreatorName">Your Name</label>
-        <input type="text" id="createUserName"
-          placeholder="Enter your name" />
-      </div>
+  <!-- CREATE ROOM FORM -->
+  <div id="createForm" class="card hidden">
 
-      <button id="btnCreateRoom" class="btn-primary"
-        style="width:100%;" onclick="createRoom()">
-        Generate General Group Code & Enter
-      </button>
+    <button class="btn-outline" onclick="backToStart()">
+      ← Back
+    </button>
+
+    <h2>Create New Trip / Party Room</h2>
+
+    <div class="field">
+      <label>Trip or Event Name</label>
+      <input type="text" id="createEventName"
+        placeholder="e.g. Udaipur Trip" />
     </div>
 
-    <div class="card">
-      <h2 id="joinTitle">Join Existing Room with Code</h2>
-
-      <div class="field">
-        <label id="lblRoomCode">General Group Code</label>
-        <input type="text" id="joinCodeInput"
-          placeholder="e.g., TRIP-4829" />
-      </div>
-
-      <div class="field">
-        <label id="lblJoinName">Your Name</label>
-        <input type="text" id="joinUserName"
-          placeholder="Enter your name to join"
-          onkeypress="if(event.key==='Enter') joinRoom()" />
-      </div>
-
-      <button id="btnJoinRoom" class="btn-success"
-        style="width:100%;" onclick="joinRoom()">
-        Join Room & View Live Status
-      </button>
+    <div class="field">
+      <label>Your Name</label>
+      <input type="text" id="createUserName"
+        placeholder="Enter your name" />
     </div>
+
+    <button class="btn-primary full-width"
+      onclick="createRoom()">
+      Create Room
+    </button>
 
   </div>
+
+  <!-- JOIN ROOM FORM -->
+  <div id="joinForm" class="card hidden">
+
+    <button class="btn-outline" onclick="backToStart()">
+      ← Back
+    </button>
+
+    <h2>Join Existing Room</h2>
+
+    <div class="field">
+      <label>Room Code</label>
+      <input type="text" id="joinCodeInput"
+        placeholder="e.g. TRIP-4829" />
+    </div>
+
+    <div class="field">
+      <label>Your Name</label>
+      <input type="text" id="joinUserName"
+        placeholder="Enter your name"
+        onkeypress="if(event.key==='Enter') joinRoom()" />
+    </div>
+
+    <button class="btn-success full-width"
+      onclick="joinRoom()">
+      Join Room
+    </button>
+
+  </div>
+
+</div>
+
 
   <div id="roomView" class="hidden">
 
