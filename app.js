@@ -115,6 +115,43 @@ function t() {
 function changeLanguage() {
   currentLang = document.getElementById("langSelect").value;
 
+  const translations = {
+    en: {
+      welcome: "Welcome to SplitFair",
+      create: "+ Create Room",
+      join: "Join Room",
+      intro: "Split expenses easily with your friends.",
+      copy: "Copy Summary"
+    },
+
+    hinglish: {
+      welcome: "SplitFair mein aapka swagat hai",
+      create: "+ Room Banao",
+      join: "Room Join Karo",
+      intro: "Friends ke saath kharcha aasani se split karo.",
+      copy: "Summary Copy Karo"
+    },
+
+    hi: {
+      welcome: "SplitFair में आपका स्वागत है",
+      create: "+ रूम बनाएं",
+      join: "रूम जॉइन करें",
+      intro: "दोस्तों के साथ खर्च आसानी से बांटें।",
+      copy: "सारांश कॉपी करें"
+    }
+  };
+
+  const x = translations[currentLang];
+
+  document.querySelector("#startView h2").innerText = x.welcome;
+  document.querySelector("#startView p").innerText = x.intro;
+
+  const buttons = document.querySelectorAll("#startView button");
+  buttons[0].innerText = x.create;
+  buttons[1].innerText = x.join;
+
+  document.getElementById("copyBtn").innerText = x.copy;
+
   if (activeCode && latestRoomData) {
     drawRoom(latestRoomData, latestExpenses);
   }
