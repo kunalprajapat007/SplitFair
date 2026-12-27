@@ -26,16 +26,29 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-onAuthStateChanged(auth, async (user) => {
-  if (!user) {
+let authReady = false;
+
+const authPromise = new Promise((resolve, reject) => {
+  onAuthStateChanged(auth, async (user) => {
     try {
-      await signInAnonymously(auth);
+      if (user) {
+        authReady = true;
+        resolve(user);
+        return;
+      }
+
+      const result = await signInAnonymously(auth);
+
+      authReady = true;
+      resolve(result.user);
+
     } catch (error) {
-      console.error("Anonymous login failed:", error);
-      alert(error.message);
+      console.error("Authentication error:", error);
+      reject(error);
     }
-  }
+  });
 });
+
 
 let activeCode = null;
 let currentUser = null;
